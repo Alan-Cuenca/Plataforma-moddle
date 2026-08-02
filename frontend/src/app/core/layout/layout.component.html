@@ -1,0 +1,103 @@
+<div class="app-shell" [class.sidebar-collapsed]="!sidebarOpen()">
+
+  <!-- ═══════════════════════════════════════════════════════
+       SIDEBAR NAVIGATION
+  ════════════════════════════════════════════════════════ -->
+  <aside class="sidebar" [class.collapsed]="!sidebarOpen()">
+
+    <!-- Logo -->
+    <div class="sidebar__brand">
+      <div class="sidebar__logo">
+        <mat-icon class="sidebar__logo-icon">school</mat-icon>
+      </div>
+      <span class="sidebar__brand-name">EduFlow</span>
+    </div>
+
+    <mat-divider class="sidebar__divider"></mat-divider>
+
+    <!-- Nav Items -->
+    <nav class="sidebar__nav" aria-label="Menú principal">
+      @for (item of navItems; track item.route) {
+        <a class="sidebar__nav-item"
+           [routerLink]="item.route"
+           routerLinkActive="sidebar__nav-item--active"
+           [matTooltip]="!sidebarOpen() ? item.label : ''"
+           matTooltipPosition="right">
+          <mat-icon class="sidebar__nav-icon">{{ item.icon }}</mat-icon>
+          <span class="sidebar__nav-label">{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+
+    <!-- Sidebar Footer -->
+    <div class="sidebar__footer">
+      <mat-divider></mat-divider>
+      <div class="sidebar__user-mini">
+        <div class="sidebar__avatar">{{ userInitials }}</div>
+        @if (sidebarOpen()) {
+          <div class="sidebar__user-info">
+            <span class="sidebar__user-name">{{ userFullName }}</span>
+            <span class="sidebar__user-role">{{ userRole }}</span>
+          </div>
+        }
+      </div>
+    </div>
+  </aside>
+
+  <!-- ═══════════════════════════════════════════════════════
+       MAIN AREA
+  ════════════════════════════════════════════════════════ -->
+  <div class="main-area">
+
+    <!-- TOP NAVBAR -->
+    <header class="navbar">
+      <div class="navbar__left">
+        <button class="navbar__toggle"
+                id="btn-toggle-sidebar"
+                type="button"
+                (click)="toggleSidebar()"
+                [attr.aria-label]="sidebarOpen() ? 'Colapsar menú' : 'Expandir menú'">
+          <mat-icon>{{ sidebarOpen() ? 'menu_open' : 'menu' }}</mat-icon>
+        </button>
+        <div class="navbar__breadcrumb">
+          <span class="navbar__section">{{ pageTitle() }}</span>
+        </div>
+      </div>
+
+      <div class="navbar__right">
+        <!-- Notificaciones (placeholder) -->
+        <button mat-icon-button class="navbar__icon-btn" matTooltip="Notificaciones">
+          <mat-icon>notifications_none</mat-icon>
+        </button>
+
+        <!-- User Menu -->
+        <button class="navbar__user-btn"
+                id="btn-user-menu"
+                type="button"
+                [matMenuTriggerFor]="userMenu"
+                aria-label="Menú de usuario">
+          <div class="navbar__avatar">{{ userInitials }}</div>
+          <span class="navbar__user-name">{{ userFullName }}</span>
+          <mat-icon class="navbar__chevron">expand_more</mat-icon>
+        </button>
+
+        <mat-menu #userMenu="matMenu" class="user-dropdown">
+          <div class="user-dropdown__header">
+            <div class="user-dropdown__name">{{ userFullName }}</div>
+            <div class="user-dropdown__role">{{ userRole }}</div>
+          </div>
+          <mat-divider></mat-divider>
+          <button mat-menu-item id="btn-logout" (click)="logout()">
+            <mat-icon>logout</mat-icon>
+            <span>Cerrar sesión</span>
+          </button>
+        </mat-menu>
+      </div>
+    </header>
+
+    <!-- CONTENT AREA -->
+    <main class="content-area">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

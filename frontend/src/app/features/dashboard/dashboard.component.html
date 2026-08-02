@@ -1,0 +1,144 @@
+<div class="dashboard">
+
+  <!-- ── Welcome Header ──────────────────────────────────────────── -->
+  <div class="dashboard__welcome">
+    <div class="dashboard__welcome-text">
+      <h1 class="dashboard__greeting">{{ greeting }}, <span class="dashboard__name">{{ userName }}</span></h1>
+      <p class="dashboard__date">{{ today | date:'EEEE, d MMMM y' : '' : 'es' }}</p>
+    </div>
+    <div class="dashboard__actions" *ngIf="isAdmin">
+      <a mat-raised-button color="primary" routerLink="/materias">Gestión de Materias</a>
+      <a mat-raised-button color="primary" routerLink="/estudiantes">Gestión de Estudiantes</a>
+    </div>
+    <a mat-raised-button color="primary" class="dashboard__cta" routerLink="/matriculas/registro" *ngIf="!isAdmin">
+      <mat-icon>add_circle</mat-icon>
+      Nueva Matrícula
+    </a>
+  </div>
+
+  <!-- ── KPI Cards ───────────────────────────────────────────────── -->
+  @if (loading()) {
+    <div class="dashboard__loading">
+      <mat-spinner diameter="40"></mat-spinner>
+      <span>Cargando estadísticas...</span>
+    </div>
+  } @else {
+    <div class="kpi-grid">
+      @for (card of kpiCards(); track card.label) {
+        <mat-card class="kpi-card">
+          <div class="kpi-card__body">
+            <div class="kpi-card__icon-wrap" [style.background]="card.bgColor">
+              <mat-icon class="kpi-card__icon" [style.color]="card.color">{{ card.icon }}</mat-icon>
+            </div>
+            <div class="kpi-card__info">
+              <div class="kpi-card__value">{{ card.value }}</div>
+              <div class="kpi-card__label">{{ card.label }}</div>
+              <div class="kpi-card__sublabel">{{ card.sublabel }}</div>
+            </div>
+          </div>
+        </mat-card>
+      }
+    </div>
+
+    <!-- ── Quick Admin Actions ──────────────────────────────────────── -->
+    <div *ngIf="isAdmin" class="admin-actions-grid">
+      <mat-card class="admin-action-card" routerLink="/profesores">
+        <mat-icon color="primary">person_pin</mat-icon>
+        <h3>Directorio de Profesores</h3>
+        <p>Administrar el personal docente</p>
+      </mat-card>
+      <mat-card class="admin-action-card" routerLink="/carreras">
+        <mat-icon color="primary">account_balance</mat-icon>
+        <h3>Programas Académicos</h3>
+        <p>Administrar carreras y facultades</p>
+      </mat-card>
+      <mat-card class="admin-action-card" routerLink="/materias">
+        <mat-icon color="primary">menu_book</mat-icon>
+        <h3>Catálogo de Materias</h3>
+        <p>Gestionar malla curricular</p>
+      </mat-card>
+      <mat-card class="admin-action-card" routerLink="/estudiantes">
+        <mat-icon color="primary">group</mat-icon>
+        <h3>Registro de Estudiantes</h3>
+        <p>Administrar cuentas de alumnos</p>
+      </mat-card>
+      <mat-card class="admin-action-card" routerLink="/matriculas">
+        <mat-icon color="primary">school</mat-icon>
+        <h3>Control de Matrículas</h3>
+        <p>Verificar inscripciones generales</p>
+      </mat-card>
+    </div>
+
+    <!-- ── Recent Matriculas Table ────────────────────────────────── -->
+    <mat-card class="table-card" *ngIf="!isAdmin">
+      <div class="table-card__header">
+        <div class="table-card__title-block">
+          <mat-icon class="table-card__icon">receipt_long</mat-icon>
+          <div>
+            <h2 class="table-card__title">Últimas Matrículas</h2>
+            <p class="table-card__subtitle">Inscripciones registradas recientemente</p>
+          </div>
+        </div>
+        <a mat-stroked-button class="table-card__action" routerLink="/matriculas">
+          Ver todas <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+        </a>
+      </div>
+
+      <div class="table-wrap">
+        <table mat-table [dataSource]="matriculasRecientes()" class="matriculas-table">
+
+          <!-- Alumno Column -->
+          <ng-container matColumnDef="alumno">
+            <th mat-header-cell *matHeaderCellDef>Alumno</th>
+            <td mat-cell *matCellDef="let row">
+              <div class="table-cell-user">
+                <div class="table-cell-avatar">{{ row.alumnoNombre[0] }}</div>
+                <span>{{ row.alumnoNombre }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Materia Column -->
+          <ng-container matColumnDef="materia">
+            <th mat-header-cell *matHeaderCellDef>Materia</th>
+            <td mat-cell *matCellDef="let row">{{ row.materia }}</td>
+          </ng-container>
+
+          <!-- Carrera Column -->
+          <ng-container matColumnDef="carrera">
+            <th mat-header-cell *matHeaderCellDef>Carrera</th>
+            <td mat-cell *matCellDef="let row">
+              <span class="badge badge--carrera">{{ row.carrera }}</span>
+            </td>
+          </ng-container>
+
+          <!-- Fecha Column -->
+          <ng-container matColumnDef="fecha">
+            <th mat-header-cell *matHeaderCellDef>Fecha</th>
+            <td mat-cell *matCellDef="let row">{{ row.fecha | date:'d MMM y' : '' : 'es' }}</td>
+          </ng-container>
+
+          <!-- Estado Column -->
+          <ng-container matColumnDef="estado">
+            <th mat-header-cell *matHeaderCellDef>Estado</th>
+            <td mat-cell *matCellDef="let row">
+              <span class="badge" [class]="'badge--' + row.estado.toLowerCase()">
+                {{ row.estado === 'ACTIVA' ? 'Activa' : 'Pendiente' }}
+              </span>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="tableColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: tableColumns;" class="table-row"></tr>
+        </table>
+
+        @if (matriculasRecientes().length === 0) {
+          <div class="table-empty">
+            <mat-icon>inbox</mat-icon>
+            <p>No hay matrículas registradas aún.</p>
+          </div>
+        }
+      </div>
+    </mat-card>
+  }
+</div>

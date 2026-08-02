@@ -1,0 +1,76 @@
+<div class="auth-page">
+  <mat-card class="auth-card">
+    <div class="auth-header">
+      <div class="auth-logo" [class]="'auth-logo--' + state">
+        @if (state === 'loading') {
+          <mat-spinner diameter="36" color="primary"></mat-spinner>
+        } @else if (state === 'success') {
+          <mat-icon class="logo-icon">verified</mat-icon>
+        } @else if (state === 'expired') {
+          <mat-icon class="logo-icon">timer_off</mat-icon>
+        } @else if (state === 'invalid') {
+          <mat-icon class="logo-icon">link_off</mat-icon>
+        } @else {
+          <mat-icon class="logo-icon">mark_email_unread</mat-icon>
+        }
+      </div>
+
+      @switch (state) {
+        @case ('pending') {
+          <h1 class="auth-title">Revisa tu bandeja</h1>
+          <p class="auth-subtitle">
+            Te enviamos un enlace de verificación
+            @if (registeredEmail) {
+              a <strong class="email-highlight">{{ registeredEmail }}</strong>
+            }
+            .<br>Haz clic en el enlace para activar tu cuenta.
+          </p>
+        }
+        @case ('loading') {
+          <h1 class="auth-title">Verificando...</h1>
+          <p class="auth-subtitle">Procesando tu enlace de verificación.</p>
+        }
+        @case ('success') {
+          <h1 class="auth-title">¡Cuenta activada!</h1>
+          <p class="auth-subtitle">
+            Tu correo ha sido verificado exitosamente.<br>
+            Ya puedes iniciar sesión.
+          </p>
+          <a mat-raised-button
+             color="primary"
+             class="action-btn"
+             id="btn-go-login"
+             routerLink="/auth/login">
+            Ir al inicio de sesión
+          </a>
+        }
+        @case ('expired') {
+          <h1 class="auth-title">Enlace expirado</h1>
+          <p class="auth-subtitle">
+            Tu enlace de verificación expiró. Solicita uno nuevo.
+          </p>
+          <a mat-raised-button
+             color="accent"
+             class="action-btn"
+             id="btn-resend"
+             routerLink="/auth/login">
+            Volver al login
+          </a>
+        }
+        @case ('invalid') {
+          <h1 class="auth-title">Enlace inválido</h1>
+          <p class="auth-subtitle">
+            El enlace no es válido o ya fue utilizado.<br>
+            Si tienes problemas, contáctanos.
+          </p>
+          <a mat-raised-button
+             class="action-btn"
+             id="btn-back"
+             routerLink="/auth/login">
+            Volver al login
+          </a>
+        }
+      }
+    </div>
+  </mat-card>
+</div>

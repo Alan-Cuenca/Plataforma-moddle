@@ -1,0 +1,187 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// ─────────────────────────────────────────────────────────
+// Entidad: Usuario (base para Alumno y Profesor)
+// ─────────────────────────────────────────────────────────
+model Usuario {
+  id        Int      @id @default(autoincrement())
+  cedula    String   @unique @db.VarChar(20)
+  nombres   String   @db.VarChar(100)
+  apellidos String   @db.VarChar(100)
+  email     String   @unique @db.VarChar(150)
+  password  String   @db.VarChar(255)
+  rol       Rol
+  activo    Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // ── Auth fields ──────────────────────────────────────────
+  emailVerificado       Boolean   @default(false) @map("email_verificado")
+  tokenVerificacion     String?   @db.VarChar(64) @map("token_verificacion")
+  tokenVerificacionExp  DateTime?               @map("token_verificacion_exp")
+  tokenResetPassword    String?   @db.VarChar(64) @map("token_reset_password")
+  tokenResetPasswordExp DateTime?               @map("token_reset_password_exp")
+  refreshToken          String?   @db.VarChar(512) @map("refresh_token")
+
+  alumno   Alumno?
+  profesor Profesor?
+
+  @@map("usuarios")
+}
+
+enum Rol {
+  ALUMNO
+  PROFESOR
+  ADMIN
+}
+
+// ─────────────────────────────────────────────────────────
+// Entidad: Carrera
+// ─────────────────────────────────────────────────────────
+model Carrera {
+  id          Int      @id @default(autoincrement())
+  nombre      String   @unique @db.VarChar(150)
+  codigo      String   @unique @db.VarChar(20)
+  descripcion String?  @db.Text
+  activa      Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  alumnos  Alumno[]
+  materias Materia[]
+
+  @@map("carreras")
+}
+
+// ─────────────────────────────────────────────────────────
+// Entidad: Alumno (ligado a Usuario y a una Carrera)
+// ─────────────────────────────────────────────────────────
+model Alumno {
+  id          Int      @id @default(autoincrement())
+  codigo      String   @unique @db.VarChar(20)
+  usuarioId   Int      @unique @map("usuario_id")
+  carreraId   Int      @map("carrera_id")
+  fechaIngreso DateTime @default(now()) @map("fecha_ingreso")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  usuario    Usuario     @relation(fields: [usuarioId], references: [id])
+  carrera    Carrera     @relation(fields: [carreraId], references: [id])
+  matriculas Matricula[]
+
+  @@map("alumnos")
+}
+
+// ─────────────────────────────────────────────────────────
+// Entidad: Profesor (ligado a Usuario)
+// ─────────────────────────────────────────────────────────
+model Profesor {
+  id          Int      @id @default(autoincrement())
+  codigo      String   @unique @db.VarChar(20)
+  usuarioId   Int      @unique @map("usuario_id")
+  especialidad String? @db.VarChar(200)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  usuario     Usuario      @relation(fields: [usuarioId], references: [id])
+  gruposClase GrupoClase[]
+
+  @@map("profesores")
+}
+
+// ─────────────────────────────────────────────────────────
+// Entidad: Materia (con auto-referencia para pre-requisitos)
+// ─────────────────────────────────────────────────────────
+model Materia {
+  id             Int      @id @default(autoincrement())
+  nombre         String   @db.VarChar(150)
+  codigo         String   @unique @db.VarChar(20)
+  creditos       Int
+  semestre       Int
+  carreraId      Int      @map("carrera_id")
+  preRequisitoId Int?     @map("pre_requisito_id")
+  activa         Boolean  @default(true)
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  carrera       Carrera     @relation(fields: [carreraId], references: [id])
+  preRequisito  Materia?    @relation("PreRequisito", fields: [preRequisitoId], references: [id])
+  dependientes  Materia[]   @relation("PreRequisito")
+  gruposClase   GrupoClase[]
+
+  @@map("materias")
+}
+
+// ─────────────────────────────────────────────────────────
+// Entidad: PeriodoAcademico
+// ─────────────────────────────────────────────────────────
+model PeriodoAcademico {
+  id          Int      @id @default(autoincrement())
+  nombre      String   @unique @db.VarChar(50)
+  fechaInicio DateTime @map("fecha_inicio")
+  fechaFin    DateTime @map("fecha_fin")
+  activo      Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  gruposClase GrupoClase[]
+
+  @@map("periodos_academicos")
+}
+
+// ─────────────────────────────────────────────────────────
+// Entidad: GrupoClase (sección de una materia en un periodo)
+// ─────────────────────────────────────────────────────────
+model GrupoClase {
+  id                 Int      @id @default(autoincrement())
+  nombre             String   @db.VarChar(50)
+  materiaId          Int      @map("materia_id")
+  profesorId         Int      @map("profesor_id")
+  periodoAcademicoId Int      @map("periodo_academico_id")
+  cupoMaximo         Int      @default(30) @map("cupo_maximo")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  materia          Materia          @relation(fields: [materiaId], references: [id])
+  profesor         Profesor         @relation(fields: [profesorId], references: [id])
+  periodoAcademico PeriodoAcademico @relation(fields: [periodoAcademicoId], references: [id])
+  matriculas       Matricula[]
+
+  @@map("grupos_clase")
+}
+
+// ─────────────────────────────────────────────────────────
+// Entidad: Matricula (inscripción de alumno en grupo)
+// ─────────────────────────────────────────────────────────
+model Matricula {
+  id               Int              @id @default(autoincrement())
+  alumnoId         Int              @map("alumno_id")
+  grupoClaseId     Int              @map("grupo_clase_id")
+  estadoAcademico  EstadoAcademico  @default(EN_CURSO) @map("estado_academico")
+  notaFinal        Decimal?         @db.Decimal(5, 2) @map("nota_final")
+  fechaRegistro    DateTime         @default(now()) @map("fecha_registro")
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+
+  alumno     Alumno     @relation(fields: [alumnoId], references: [id])
+  grupoClase GrupoClase @relation(fields: [grupoClaseId], references: [id])
+
+  @@unique([alumnoId, grupoClaseId])
+  @@map("matriculas")
+}
+
+enum EstadoAcademico {
+  EN_CURSO
+  APROBADO
+  REPROBADO
+  RETIRADO
+}

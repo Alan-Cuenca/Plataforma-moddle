@@ -1,0 +1,119 @@
+@use '@angular/material' as mat;
+
+// Importar la tipografía exclusiva del sistema (Inter)
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+html, body { 
+  height: 100%; 
+}
+
+body { 
+  margin: 0; 
+  font-family: 'Inter', sans-serif;
+  background-color: #F8FAFC; /* Fondo neutro claro (Level 0) */
+  color: #191c1e;
+}
+
+/* Forzar que todos los mat-icon usen Material Symbols Outlined para evitar texto plano */
+.material-icons {
+  font-family: 'Material Symbols Outlined' !important;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+@include mat.core();
+
+/* 
+ * 1. DEFINICIÓN DEL TEMA M3
+ * Usamos la paleta base de Angular Material (mat.$green-palette) para compatibilidad con el compilador de M3, 
+ * pero el Verde Institucional (#1B5E20) está forzado en los componentes con los estilos CSS de abajo.
+ */
+$theme: mat.define-theme((
+  color: (
+    theme-type: light,
+    primary: mat.$green-palette,
+    tertiary: mat.$green-palette,
+  ),
+  typography: (
+    plain-family: ('Inter', sans-serif),
+    brand-family: ('Inter', sans-serif),
+  ),
+  density: (
+    scale: 0
+  )
+));
+
+html {
+  @include mat.all-component-themes($theme);
+}
+
+/* 
+ * 2. OVERRIDES DE COMPONENTES SEGÚN INSTRUCCIONES
+ * Aplicando Formas (Shapes), Sombras (Elevation) e Interacciones
+ */
+
+/* -- Tarjetas (Cards) -- */
+mat-card {
+  border: none !important;
+  border-radius: 16px !important;
+  box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.05) !important;
+  background-color: #ffffff !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+
+  &:hover {
+    box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.1), 0 2px 4px -2px rgba(15, 23, 42, 0.05) !important;
+    transform: translateY(-2px);
+  }
+}
+
+/* -- Botones (Buttons) -- */
+.mat-mdc-unelevated-button, .mat-mdc-raised-button {
+  border-radius: 8px !important;
+  transition: transform 0.1s ease !important;
+  font-weight: 600 !important;
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+.mat-mdc-unelevated-button.mat-primary, .mat-mdc-raised-button.mat-primary {
+  background-color: #1B5E20 !important;
+  color: #ffffff !important;
+}
+
+/* -- Inputs (Mat-FormField) -- */
+.mat-mdc-form-field {
+  width: 100%;
+}
+
+.mdc-text-field--outlined {
+  border-radius: 12px !important;
+}
+
+/* Estado normal del input */
+.mdc-notched-outline__leading,
+.mdc-notched-outline__notch,
+.mdc-notched-outline__trailing {
+  border-color: #E2E8F0 !important;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+/* Estado Focus (Glow verde institucional) */
+.mdc-text-field--focused .mdc-notched-outline__leading,
+.mdc-text-field--focused .mdc-notched-outline__notch,
+.mdc-text-field--focused .mdc-notched-outline__trailing {
+  border-color: #1B5E20 !important;
+  border-width: 1px !important;
+}
+
+/* Simular el "ring" de glow en focus (shadow ambient + primary color 15% opacity) */
+.mdc-text-field--focused .mdc-notched-outline {
+  box-shadow: 0 0 0 3px rgba(27, 94, 32, 0.15);
+  border-radius: 12px;
+}
+
+/* Ajustes de Typography generales (Headlines) */
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}

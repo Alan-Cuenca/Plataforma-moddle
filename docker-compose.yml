@@ -1,0 +1,124 @@
+# ═══════════════════════════════════════════════════════════════
+# Plataforma Educativa — Docker Compose
+#
+# Arquitectura:
+#   frontend (Nginx:80) ──► backend (Node:3000) ──► db (MariaDB:3306)
+#                                                  ▲
+#                              moodle (Apache:8080) ┘
+#
+# Redes:
+#   frontend-network: frontend ↔ backend
+#   backend-network:  backend ↔ db ↔ moodle
+# ═══════════════════════════════════════════════════════════════
+
+services:
+
+  # ── Base de Datos MariaDB ──────────────────────────────────
+  db:
+    image: mariadb:10.6
+    container_name: plataforma-db
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootpass}
+      MARIADB_DATABASE: ${DB_NAME:-core_academico}
+      MARIADB_USER: ${DB_USER:-core_user}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-core_pass}
+    ports:
+      - "${DB_PORT_EXTERNAL:-3307}:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - backend-network
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # ── Backend: API Node.js / TypeScript / Prisma ─────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: plataforma-backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_USER: ${DB_USER:-core_user}
+      DB_PASSWORD: ${DB_PASSWORD:-core_pass}
+      DB_NAME: ${DB_NAME:-core_academico}
+      JWT_SECRET: ${JWT_SECRET:-dev-super-secret-change-in-production-min32chars!}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:4200}
+    ports:
+      - "${BACKEND_PORT:-3000}:3000"
+    networks:
+      - frontend-network
+      - backend-network
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # ── Frontend: Angular servido con Nginx ────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: plataforma-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-4200}:80"
+
+    networks:
+      - frontend-network
+    depends_on:
+      - backend
+
+  # ── Moodle: Entorno Virtual de Aprendizaje ─────────────────
+  moodle:
+    image: bitnamilegacy/moodle:latest
+    container_name: plataforma-moodle
+    restart: unless-stopped
+    environment:
+      MOODLE_DATABASE_HOST: db
+      MOODLE_DATABASE_PORT_NUMBER: "3306"
+      MOODLE_DATABASE_USER: ${MOODLE_DB_USER:-moodle_user}
+      MOODLE_DATABASE_PASSWORD: ${MOODLE_DB_PASSWORD:-moodle_pass}
+      MOODLE_DATABASE_NAME: ${MOODLE_DB_NAME:-moodle}
+      MOODLE_USERNAME: ${MOODLE_ADMIN_USER:-admin}
+      MOODLE_PASSWORD: ${MOODLE_ADMIN_PASSWORD:-Admin1234!}
+      MOODLE_EMAIL: ${MOODLE_ADMIN_EMAIL:-admin@plataforma.edu}
+      MOODLE_SITE_NAME: "Plataforma Educativa"
+      ALLOW_EMPTY_PASSWORD: "no"
+    ports:
+      - "${MOODLE_PORT:-9090}:8080"
+    volumes:
+      - moodle_data:/bitnami/moodle
+      - moodle_moodledata:/bitnami/moodledata
+      - ./moodle/moodle_custom.ini:/opt/bitnami/php/etc/conf.d/moodle_custom.ini:ro
+    networks:
+      - backend-network
+    depends_on:
+      db:
+        condition: service_healthy
+
+# ── Redes Aisladas ───────────────────────────────────────────
+networks:
+  frontend-network:
+    driver: bridge
+    name: plataforma-frontend-net
+  backend-network:
+    driver: bridge
+    name: plataforma-backend-net
+
+# ── Volúmenes Persistentes ───────────────────────────────────
+volumes:
+  db_data:
+    name: plataforma-db-data
+  moodle_data:
+    name: plataforma-moodle-data
+  moodle_moodledata:
+    name: plataforma-moodle-moodledata

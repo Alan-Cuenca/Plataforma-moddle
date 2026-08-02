@@ -1,0 +1,27 @@
+.registro-container {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 2rem;
+  height: 100%;
+}
+
+.registro-card {
+  width: 100%;
+  max-width: 500px;
+}
+
+.header-icon {
+  transform: scale(1.5);
+}
+
+.registro-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.full-width {
+  width: 100%;
+}

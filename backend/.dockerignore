@@ -1,0 +1,12 @@
+node_modules
+dist
+generated
+.env
+.env.*
+*.log
+.git
+.gitignore
+.agents
+.claude
+.windsurf
+skills-lock.json

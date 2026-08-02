@@ -1,0 +1,96 @@
+@use 'sass:color';
+
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 50%, #1e3a5f 100%);
+  padding: 24px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  border-radius: 16px !important;
+  border: none !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.auth-header {
+  text-align: center;
+  padding: 48px 32px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.auth-logo {
+  width: 80px;
+  height: 80px;
+  border-radius: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+  transition: background 0.3s;
+
+  &--pending, &--loading {
+    background: linear-gradient(135deg, #3b82f6, #6366f1);
+    box-shadow: 0 8px 24px rgba(59, 130, 246, 0.35);
+  }
+  &--success {
+    background: linear-gradient(135deg, #10b981, #34d399);
+    box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35);
+  }
+  &--expired {
+    background: linear-gradient(135deg, #f59e0b, #fbbf24);
+    box-shadow: 0 8px 24px rgba(245, 158, 11, 0.35);
+  }
+  &--invalid {
+    background: linear-gradient(135deg, #ef4444, #f87171);
+    box-shadow: 0 8px 24px rgba(239, 68, 68, 0.35);
+  }
+}
+
+.logo-icon {
+  color: #fff;
+  font-size: 38px !important;
+  width: 38px !important;
+  height: 38px !important;
+}
+
+.auth-title {
+  color: #f1f5f9;
+  font-family: 'Inter', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.auth-subtitle {
+  color: #94a3b8;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.email-highlight {
+  color: #f1f5f9;
+  background: rgba(59, 130, 246, 0.15);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.action-btn {
+  margin-top: 8px;
+  border-radius: 10px !important;
+  height: 44px !important;
+  font-weight: 600 !important;
+  text-decoration: none;
+}

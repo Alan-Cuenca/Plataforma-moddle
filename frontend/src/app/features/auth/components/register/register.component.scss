@@ -1,0 +1,171 @@
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 50%, #1e3a5f 100%);
+  padding: 24px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 480px;
+  border-radius: 16px !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+// ── Header ───────────────────────────────────────────────────────
+.auth-header {
+  text-align: center;
+  padding: 36px 32px 20px;
+}
+
+.auth-logo {
+  width: 72px;
+  height: 72px;
+  background: linear-gradient(135deg, #10b981, #34d399);
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px;
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35);
+}
+
+.logo-icon { color: #fff; font-size: 36px !important; width: 36px !important; height: 36px !important; }
+
+.auth-title {
+  color: #f1f5f9;
+  font-family: 'Inter', sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+
+.auth-subtitle {
+  color: #94a3b8;
+  font-size: 14px;
+  margin: 0;
+}
+
+// ── Card Content ─────────────────────────────────────────────────
+mat-card-content { padding: 0 32px 36px !important; }
+
+// ── Form Row (Nombres + Apellidos side by side) ───────────────────
+.form-row {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+}
+
+.half-width { flex: 1; min-width: 0; }
+.full-width { width: 100%; margin-bottom: 2px; }
+
+// ── Material overrides for dark theme ────────────────────────────
+::ng-deep {
+  .auth-card {
+    mat-form-field {
+      .mat-mdc-text-field-wrapper { background: rgba(255,255,255,0.06) !important; border-radius: 10px; }
+      .mat-mdc-floating-label, label { color: #94a3b8 !important; }
+      input { color: #f1f5f9 !important; }
+      .mat-mdc-form-field-outline { border-color: rgba(255,255,255,0.12) !important; }
+      &.mat-focused .mat-mdc-form-field-outline { border-color: #10b981 !important; }
+      mat-icon { color: #64748b !important; }
+    }
+  }
+}
+
+// ── Alert ────────────────────────────────────────────────────────
+.alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  font-size: 13px;
+  animation: slideIn 0.2s ease;
+
+  &--error {
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    color: #fca5a5;
+    .alert__icon { color: #f87171; }
+  }
+}
+
+.alert__icon { font-size: 18px !important; width: 18px !important; height: 18px !important; flex-shrink: 0; }
+
+// ── Submit Button ────────────────────────────────────────────────
+.submit-btn {
+  width: 100%;
+  height: 48px !important;
+  border-radius: 10px !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  background: linear-gradient(135deg, #10b981, #059669) !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+  transition: transform 0.15s, box-shadow 0.15s;
+
+  &:not(:disabled):hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4) !important;
+  }
+
+  &:disabled { opacity: 0.6; }
+}
+
+.btn-spinner ::ng-deep circle { stroke: #fff !important; }
+
+// ── Divider ──────────────────────────────────────────────────────
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 0 16px;
+
+  &__line {
+    flex: 1;
+    height: 1px;
+    background: rgba(255,255,255,0.1);
+  }
+
+  &__text {
+    color: #475569;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+}
+
+// ── Login Link Button ─────────────────────────────────────────────
+.login-btn {
+  width: 100%;
+  height: 44px !important;
+  border-radius: 10px !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  color: #94a3b8 !important;
+  border-color: rgba(255,255,255,0.15) !important;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s, color 0.2s;
+
+  &:hover {
+    border-color: rgba(255,255,255,0.3) !important;
+    color: #f1f5f9 !important;
+  }
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}

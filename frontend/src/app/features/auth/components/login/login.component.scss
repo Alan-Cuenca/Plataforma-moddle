@@ -1,0 +1,184 @@
+@use '@angular/material' as mat;
+
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 50%, #1e3a5f 100%);
+  padding: 24px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  border-radius: 16px !important;
+  border: none !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  overflow: hidden;
+}
+
+// ── Header ───────────────────────────────────────────────────────
+.auth-header {
+  text-align: center;
+  padding: 40px 32px 24px;
+}
+
+.auth-logo {
+  width: 72px;
+  height: 72px;
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px;
+  box-shadow: 0 8px 24px rgba(59, 130, 246, 0.35);
+}
+
+.logo-icon {
+  color: #fff;
+  font-size: 36px !important;
+  width: 36px !important;
+  height: 36px !important;
+}
+
+.auth-title {
+  color: #f1f5f9;
+  font-family: 'Inter', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  margin: 0 0 6px;
+}
+
+.auth-subtitle {
+  color: #94a3b8;
+  font-size: 14px;
+  margin: 0;
+}
+
+// ── Card Content ─────────────────────────────────────────────────
+mat-card-content {
+  padding: 0 32px 36px !important;
+}
+
+.full-width {
+  width: 100%;
+  margin-bottom: 4px;
+}
+
+// Dark-mode Material overrides
+::ng-deep {
+  .auth-card {
+    mat-form-field {
+      .mat-mdc-text-field-wrapper {
+        background: rgba(255, 255, 255, 0.06) !important;
+        border-radius: 10px;
+      }
+      .mat-mdc-floating-label, label { color: #94a3b8 !important; }
+      input { color: #f1f5f9 !important; }
+      .mat-mdc-form-field-outline { border-color: rgba(255,255,255,0.12) !important; }
+      &.mat-focused .mat-mdc-form-field-outline { border-color: #3b82f6 !important; }
+      mat-icon { color: #64748b !important; }
+    }
+  }
+}
+
+// ── Alert ────────────────────────────────────────────────────────
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  font-size: 13px;
+  line-height: 1.5;
+  animation: slideIn 0.2s ease;
+
+  &--error {
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    color: #fca5a5;
+    .alert__icon { color: #f87171; }
+  }
+
+  &--warning {
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.25);
+    color: #fcd34d;
+    .alert__icon { color: #fbbf24; }
+  }
+}
+
+.alert__icon { font-size: 18px !important; width: 18px !important; height: 18px !important; flex-shrink: 0; margin-top: 1px; }
+.alert__body { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.alert__text { display: block; }
+.alert__action { font-size: 12px !important; padding: 0 !important; height: auto !important; color: #fbbf24 !important; font-weight: 600; text-align: left; }
+
+// ── Forgot Link ──────────────────────────────────────────────────
+.forgot-link {
+  text-align: right;
+  margin-bottom: 20px;
+
+  a {
+    color: #60a5fa;
+    font-size: 13px;
+    text-decoration: none;
+    transition: color 0.2s;
+    &:hover { color: #93c5fd; text-decoration: underline; }
+  }
+}
+
+// ── Submit Button ────────────────────────────────────────────────
+.submit-btn {
+  width: 100%;
+  height: 48px !important;
+  border-radius: 10px !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.3px;
+  background: linear-gradient(135deg, #3b82f6, #6366f1) !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.15s, box-shadow 0.15s;
+
+  &:not(:disabled):hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4) !important;
+  }
+
+  &:disabled { opacity: 0.6; }
+}
+
+.btn-spinner {
+  ::ng-deep circle { stroke: #fff !important; }
+}
+
+.register-link {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 13px;
+  color: #64748b;
+
+  span { margin-right: 4px; }
+
+  a {
+    color: #60a5fa;
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.2s;
+    &:hover { color: #93c5fd; text-decoration: underline; }
+  }
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}

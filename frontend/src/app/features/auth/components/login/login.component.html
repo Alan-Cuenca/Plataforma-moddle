@@ -1,0 +1,107 @@
+<div class="auth-page">
+  <mat-card class="auth-card">
+
+    <!-- Logo / Header -->
+    <div class="auth-header">
+      <div class="auth-logo">
+        <mat-icon class="logo-icon">school</mat-icon>
+      </div>
+      <h1 class="auth-title">EduFlow</h1>
+      <p class="auth-subtitle">Inicia sesión en tu cuenta</p>
+    </div>
+
+    <mat-card-content>
+
+      <!-- Error alert -->
+      @if (errorMessage) {
+        <div class="alert"
+             [class.alert--error]="!isEmailNotVerified"
+             [class.alert--warning]="isEmailNotVerified"
+             role="alert">
+          <mat-icon class="alert__icon">{{ isEmailNotVerified ? 'mark_email_unread' : 'error_outline' }}</mat-icon>
+          <div class="alert__body">
+            <span class="alert__text">{{ errorMessage }}</span>
+            @if (isEmailNotVerified) {
+              <button mat-button
+                      class="alert__action"
+                      id="btn-resend-verification"
+                      type="button"
+                      (click)="resendVerification()">
+                Reenviar email →
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Form -->
+      <form [formGroup]="loginForm"
+            (ngSubmit)="onSubmit()"
+            id="login-form"
+            novalidate>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Correo electrónico</mat-label>
+          <input matInput
+                 id="input-email"
+                 type="email"
+                 formControlName="email"
+                 placeholder="tu@correo.com"
+                 autocomplete="email"/>
+          <mat-icon matSuffix>alternate_email</mat-icon>
+          @if (emailCtrl.touched && emailCtrl.hasError('required')) {
+            <mat-error>El correo es obligatorio.</mat-error>
+          }
+          @if (emailCtrl.touched && emailCtrl.hasError('email')) {
+            <mat-error>Ingresa un correo válido.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Contraseña</mat-label>
+          <input matInput
+                 id="input-password"
+                 [type]="hidePassword ? 'password' : 'text'"
+                 formControlName="password"
+                 autocomplete="current-password"/>
+          <button mat-icon-button matSuffix
+                  type="button"
+                  [attr.aria-label]="hidePassword ? 'Mostrar contraseña' : 'Ocultar contraseña'"
+                  (click)="hidePassword = !hidePassword">
+            <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          @if (passwordCtrl.touched && passwordCtrl.hasError('required')) {
+            <mat-error>La contraseña es obligatoria.</mat-error>
+          }
+        </mat-form-field>
+
+        <div class="forgot-link">
+          <a routerLink="/auth/forgot-password" id="link-forgot-password">
+            ¿Olvidaste tu contraseña?
+          </a>
+        </div>
+
+        <button mat-raised-button
+                color="primary"
+                class="submit-btn"
+                id="btn-login"
+                type="submit"
+                [disabled]="loading">
+          @if (loading) {
+            <mat-spinner diameter="20" class="btn-spinner"></mat-spinner>
+            Ingresando...
+          } @else {
+            Iniciar sesión
+          }
+        </button>
+
+        <!-- Enlace a Registro -->
+        <div class="register-link">
+          <span>¿No tienes cuenta?</span>
+          <a routerLink="/auth/register" id="link-go-to-register">Regístrate gratis</a>
+        </div>
+
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

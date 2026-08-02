@@ -1,0 +1,153 @@
+<div class="auth-page">
+  <mat-card class="auth-card">
+
+    <!-- Header -->
+    <div class="auth-header">
+      <div class="auth-logo">
+        <mat-icon class="logo-icon">person_add</mat-icon>
+      </div>
+      <h1 class="auth-title">Crear cuenta</h1>
+      <p class="auth-subtitle">Únete a EduFlow y comienza tu aprendizaje</p>
+    </div>
+
+    <mat-card-content>
+
+      <!-- Error global -->
+      @if (errorMessage) {
+        <div class="alert alert--error" role="alert">
+          <mat-icon class="alert__icon">error_outline</mat-icon>
+          <span>{{ errorMessage }}</span>
+        </div>
+      }
+
+      <form [formGroup]="form"
+            (ngSubmit)="onSubmit()"
+            id="register-form"
+            novalidate>
+
+        <!-- Fila: Nombres + Apellidos -->
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="half-width">
+            <mat-label>Nombres</mat-label>
+            <input matInput
+                   id="input-nombres"
+                   type="text"
+                   formControlName="nombres"
+                   autocomplete="given-name"/>
+            @if (nombresCtrl.touched && nombresCtrl.hasError('required')) {
+              <mat-error>Los nombres son obligatorios.</mat-error>
+            }
+            @if (nombresCtrl.touched && nombresCtrl.hasError('minlength')) {
+              <mat-error>Mínimo 2 caracteres.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="half-width">
+            <mat-label>Apellidos</mat-label>
+            <input matInput
+                   id="input-apellidos"
+                   type="text"
+                   formControlName="apellidos"
+                   autocomplete="family-name"/>
+            @if (apellidosCtrl.touched && apellidosCtrl.hasError('required')) {
+              <mat-error>Los apellidos son obligatorios.</mat-error>
+            }
+            @if (apellidosCtrl.touched && apellidosCtrl.hasError('minlength')) {
+              <mat-error>Mínimo 2 caracteres.</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <!-- Email -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Correo electrónico</mat-label>
+          <input matInput
+                 id="input-email"
+                 type="email"
+                 formControlName="email"
+                 placeholder="tu@correo.com"
+                 autocomplete="email"/>
+          <mat-icon matSuffix>alternate_email</mat-icon>
+          @if (emailCtrl.touched && emailCtrl.hasError('required')) {
+            <mat-error>El correo es obligatorio.</mat-error>
+          }
+          @if (emailCtrl.touched && emailCtrl.hasError('email')) {
+            <mat-error>Ingresa un correo electrónico válido.</mat-error>
+          }
+        </mat-form-field>
+
+        <!-- Contraseña -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Contraseña</mat-label>
+          <input matInput
+                 id="input-password"
+                 [type]="hidePassword ? 'password' : 'text'"
+                 formControlName="password"
+                 autocomplete="new-password"/>
+          <button mat-icon-button matSuffix type="button"
+                  [attr.aria-label]="hidePassword ? 'Mostrar' : 'Ocultar'"
+                  (click)="hidePassword = !hidePassword">
+            <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          @if (passwordCtrl.touched && passwordCtrl.hasError('required')) {
+            <mat-error>La contraseña es obligatoria.</mat-error>
+          }
+          @if (passwordCtrl.touched && (passwordCtrl.hasError('minlength') || passwordCtrl.hasError('pattern'))) {
+            <mat-error>Mínimo 8 caracteres con al menos 1 letra y 1 número.</mat-error>
+          }
+        </mat-form-field>
+
+        <!-- Confirmar contraseña -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Repetir contraseña</mat-label>
+          <input matInput
+                 id="input-confirm-password"
+                 [type]="hideConfirm ? 'password' : 'text'"
+                 formControlName="confirmPassword"
+                 autocomplete="new-password"/>
+          <button mat-icon-button matSuffix type="button"
+                  (click)="hideConfirm = !hideConfirm">
+            <mat-icon>{{ hideConfirm ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          @if (confirmPasswordCtrl.touched && confirmPasswordCtrl.hasError('required')) {
+            <mat-error>Confirma tu contraseña.</mat-error>
+          }
+          @if (passwordsMismatch) {
+            <mat-error>Las contraseñas no coinciden.</mat-error>
+          }
+        </mat-form-field>
+
+        <!-- Submit -->
+        <button mat-raised-button
+                color="primary"
+                class="submit-btn"
+                id="btn-register"
+                type="submit"
+                [disabled]="loading">
+          @if (loading) {
+            <mat-spinner diameter="20" class="btn-spinner"></mat-spinner>
+            Creando cuenta...
+          } @else {
+            Crear cuenta
+          }
+        </button>
+
+      </form>
+
+      <!-- Divider -->
+      <div class="divider">
+        <span class="divider__line"></span>
+        <span class="divider__text">¿Ya tienes cuenta?</span>
+        <span class="divider__line"></span>
+      </div>
+
+      <a mat-stroked-button
+         class="login-btn"
+         id="link-go-to-login"
+         routerLink="/auth/login">
+        Iniciar sesión
+      </a>
+
+    </mat-card-content>
+  </mat-card>
+</div>
