@@ -1,6 +1,8 @@
 # EduFlow - Plataforma Educativa (Moodle-like System)
 
-EduFlow es una moderna plataforma de gestión académica y educativa orientada a universidades y centros de estudios superiores. Construida con una sólida arquitectura limpia (Clean Architecture) en el backend y una interfaz de usuario avanzada en el frontend, permite la gestión integral de Estudiantes, Profesores, Materias, Programas Académicos (Carreras) y Matrículas.
+EduFlow es un prototipo de gestión académica con una API en Node.js organizada por capas y una interfaz en Angular. Permite gestionar estudiantes, profesores, materias, carreras y matrículas.
+
+> **Estado: prototipo.** Las rutas `/api/admin` y `/api/matriculas` todavía no comprueban la sesión ni el rol en el servidor, así que no debe publicarse en Internet. El backend no tiene tests y los indicadores del panel muestran cifras de ejemplo.
 
 ## 🚀 Tecnologías Utilizadas
 
@@ -8,17 +10,17 @@ EduFlow es una moderna plataforma de gestión académica y educativa orientada a
 - **Node.js** & **TypeScript**
 - **Express.js** (Framework de API REST)
 - **Prisma ORM** (Gestión de base de datos)
-- **MySQL** (Base de datos relacional)
+- **MariaDB** (Base de datos relacional, compatible con MySQL)
 - **Arquitectura Cebolla (Clean Architecture)**: Separación estricta por Dominio, Casos de Uso, Puertos/Adaptadores e Infraestructura.
 
 ### Frontend
-- **Angular 18** (Stand-alone components, Signals, Control Flow)
+- **Angular 22** (Stand-alone components, Signals, Control Flow)
 - **Angular Material 3** (Componentes de UI y sistemas de diseño)
 - **SCSS** (Estilos y variables de diseño modular)
 - **Diseño M3** (Moderno, reactivo, inspirado en "Academic Precision")
 
 ### Infraestructura
-- **Docker & Docker Compose** (Containerización completa del ecosistema)
+- **Docker & Docker Compose** (Base de datos, backend, frontend y un contenedor de Moodle que aún no está integrado con la aplicación)
 - **Nginx** (Servidor estático de producción para el frontend)
 
 ## 📦 Estructura del Proyecto
@@ -26,9 +28,9 @@ EduFlow es una moderna plataforma de gestión académica y educativa orientada a
 El repositorio opera bajo un modelo monorepo básico dividido en los siguientes servicios principales:
 
 ```
-plataforma-educativa/
+Plataforma-moddle/
 ├── backend/          # API REST (Node + Express + Prisma)
-├── frontend/         # SPA (Angular 18)
+├── frontend/         # SPA (Angular 22)
 ├── docker-compose.yml# Orquestación de contenedores
 └── ...
 ```
@@ -41,24 +43,26 @@ Asegúrate de tener instalados los siguientes componentes antes de iniciar el pr
 
 ## 🛠️ Cómo Ejecutar el Proyecto (Vía Docker)
 
-El proyecto está 100% dockerizado para su fácil despliegue y desarrollo. 
+Docker Compose levanta los servicios. Las tablas se crean aparte (paso 3).
 
 1. **Clona el repositorio**:
    ```bash
    git clone https://github.com/Alan-Cuenca/Plataforma-moddle.git
-   cd Plataforma-moddle/plataforma-educativa
+   cd Plataforma-moddle
    ```
 
 2. **Inicia los servicios**:
-   Usa Docker Compose para levantar la base de datos (MySQL), el backend y el frontend.
+   Usa Docker Compose para levantar la base de datos (MariaDB), el backend y el frontend.
    ```bash
    docker compose up -d --build
    ```
 
-3. **Migraciones de la Base de Datos**:
-   Una vez que el contenedor de backend esté corriendo y la base de datos esté lista, aplica las migraciones de Prisma para generar el esquema:
+3. **Tablas de la base de datos**:
+   El repositorio aún no incluye migraciones. Crea las tablas a partir del esquema de Prisma, desde tu equipo y con `DATABASE_URL` definida en `backend/.env` (la base queda en el puerto 3307):
    ```bash
-   docker compose exec backend npx prisma migrate deploy
+   cd backend
+   npm install
+   npx prisma db push
    ```
 
 4. **Acceso a la plataforma**:
@@ -66,20 +70,19 @@ El proyecto está 100% dockerizado para su fácil despliegue y desarrollo.
    - **Backend (API)**: [http://localhost:3000](http://localhost:3000)
 
 ## 🔑 Cuentas de Acceso de Prueba
-Durante el desarrollo, puedes registrar un nuevo usuario desde la pantalla principal, o acceder usando credenciales de administrador (si están sembradas en la base de datos).
+Durante el desarrollo, puedes registrar un nuevo usuario desde la pantalla principal, o cargar datos de ejemplo con `npm run db:seed` desde `backend/`.
 
 ## 🔒 Roles y Funcionalidades
-La plataforma opera con un sistema de autorización robusto (JWT y guards de Angular):
-- **ADMIN**: Acceso total al dashboard gerencial. Puede crear, editar y eliminar Materias, Estudiantes, Profesores, Carreras y Matrículas de forma directa.
-- **PROFESOR**: Puede visualizar y gestionar sus respectivos "Grupos de Clase" y el rendimiento de los alumnos.
-- **ESTUDIANTE**: Tiene un entorno limpio para visualizar sus materias inscritas (Kárdex), su historial académico y el progreso semestral.
+El inicio de sesión usa JWT. Por ahora los permisos por rol solo se aplican en la interfaz:
+- **ADMIN**: Ve las acciones para crear y eliminar materias, estudiantes, profesores y carreras, y para editar materias y carreras.
+- **PROFESOR** y **ESTUDIANTE**: Ven las matrículas recientes en el panel y las mismas pantallas sin esas acciones. Todavía no tienen vistas propias.
 
 ## 🧑‍💻 Decisiones Arquitectónicas
 
-- **Clean Architecture (Backend)**: Permite que el código esté altamente desacoplado, haciendo que sea extremadamente fácil reemplazar dependencias (ej. cambiar de MySQL a Postgres, o cambiar la librería de encriptado).
-- **Inyección de Dependencias**: Tanto en Angular como en Node.js, garantizando pruebas unitarias facilitadas y modularidad.
+- **Clean Architecture (Backend)**: Separa dominio, casos de uso e infraestructura para poder reemplazar dependencias, como la librería de cifrado.
+- **Inyección de Dependencias**: Tanto en Angular como en Node.js.
 - **Transacciones ACID**: Usamos las transacciones interconectadas de Prisma (`prisma.$transaction`) al crear estudiantes o profesores para asegurar que se cree atómicamente la cuenta base (`Usuario`) enlazada a las tablas específicas del rol, manteniendo la integridad referencial.
-- **Angular Signals**: Aprovechando Angular 18, reemplazamos gran parte del manejo de observables complejos por Signals (como `loading`, `materias()`, `isAdmin()`), reduciendo la sobrecarga de suscripciones (RxJS) y mejorando el rendimiento.
+- **Angular Signals**: El estado de las pantallas usa Signals para reducir las suscripciones de RxJS.
 
 ---
-*Desarrollado para la gestión eficiente, robusta y escalable de ecosistemas universitarios.*
+*Proyecto personal de Alan Puruncajas.*
